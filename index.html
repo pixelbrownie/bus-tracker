@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buzz Busses — Delhi NCR</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- WELCOME SPLASH -->
+  <div class="splash" id="splash" role="dialog" aria-modal="true" aria-label="Welcome to Buzz Busses">
+    <div class="splash-bg">
+      <div class="splash-circle c1" aria-hidden="true"></div>
+      <div class="splash-circle c2" aria-hidden="true"></div>
+      <div class="splash-circle c3" aria-hidden="true"></div>
+      <div class="splash-roads" aria-hidden="true">
+        <div class="road r1"></div>
+        <div class="road r2"></div>
+      </div>
+    </div>
+    <div class="splash-content">
+      <div class="splash-buses" aria-hidden="true">
+        <span class="splash-bus b1">🚌</span>
+        <span class="splash-bus b2">🚍</span>
+        <span class="splash-bus b3">🚌</span>
+      </div>
+      <div class="splash-logo">
+        <span class="splash-buzz">Buzz</span><span class="splash-busses">Busses</span>
+      </div>
+      <div class="splash-tagline">Delhi NCR's liveliest bus tracker</div>
+      <div class="splash-sub">Real-time arrivals · DTC · Cluster · Haryana · UP Roadways</div>
+      <button class="splash-cta" id="splashCta" onclick="enterApp()">
+        <span>Let's go!</span>
+        <span class="splash-cta-icon" aria-hidden="true">🚀</span>
+      </button>
+      <div class="splash-dots" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP (hidden until splash dismissed) -->
+  <div class="app-wrapper" id="appWrapper" style="display:none;">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="brand-icon" aria-hidden="true">🚌</div>
+        <div>
+          <div class="brand-title">Buzz Busses</div>
+          <div class="brand-sub">DTC · Cluster · Haryana · UP Roadways</div>
+        </div>
+      </div>
+      <div class="live-pill">
+        <span class="live-dot" aria-hidden="true"></span>
+        Live
+      </div>
+    </div>
+  </header>
+
+  <!-- SEARCH & FILTER -->
+  <div class="search-section">
+    <div class="search-inner">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search bus number, route, or stop…"
+          aria-label="Search buses"
+          oninput="filterBuses()"
+        />
+        <button class="search-clear" id="clearBtn" onclick="clearSearch()" aria-label="Clear search" style="display:none;">✕</button>
+      </div>
+      <div class="filter-row" role="group" aria-label="Filter by operator">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">All</button>
+        <button class="filter-btn" data-filter="dtc" onclick="setFilter('dtc', this)">DTC</button>
+        <button class="filter-btn" data-filter="cluster" onclick="setFilter('cluster', this)">Cluster</button>
+        <button class="filter-btn" data-filter="state" onclick="setFilter('state', this)">State</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY STRIP -->
+  <div class="summary-strip">
+    <div class="summary-inner">
+      <div class="summary-stat">
+        <span class="stat-num" id="totalCount">8</span>
+        <span class="stat-lbl">Routes</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-stat">
+        <span class="stat-num">4</span>
+        <span class="stat-lbl">Operators</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-stat">
+        <span class="stat-num">NCR</span>
+        <span class="stat-lbl">Coverage</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-stat">
+        <span class="stat-num" id="clockTime">--:--</span>
+        <span class="stat-lbl">Local time</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUS LIST -->
+  <main class="main-content">
+    <div class="bus-grid" id="busList" role="list" aria-label="Bus routes"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="empty-icon">🔍</div>
+      <div class="empty-title">No buses found</div>
+      <div class="empty-sub">Try a different route number or stop name</div>
+      <button class="btn-primary" onclick="clearSearch()">Clear search</button>
+    </div>
+  </main>
+
+  <!-- ROUTE MODAL -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()" role="dialog" aria-modal="true" aria-labelledby="modalTitle" style="display:none;">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <div class="modal-badge" id="modalBadge"></div>
+          <div class="modal-title" id="modalTitle"></div>
+          <div class="modal-sub" id="modalSub"></div>
+        </div>
+        <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab active" role="tab" onclick="switchModalTab('route', this)">Route map</button>
+        <button class="modal-tab" role="tab" onclick="switchModalTab('arrivals', this)">Next arrivals</button>
+        <button class="modal-tab" role="tab" onclick="switchModalTab('stats', this)">Stats</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Data is simulated for demonstration. For real-time data, integrate with <a href="https://otd.delhi.gov.in" target="_blank" rel="noopener">DTC Open Transit API</a>.</p>
+  </footer>
+
+  </div><!-- /app-wrapper -->
+
+  <script src="app.js"></script>
+</body>
+</html>
